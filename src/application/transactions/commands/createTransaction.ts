@@ -15,6 +15,8 @@ export interface CreateTransactionResult {
 
 export async function handleCreateTransaction(command: CreateTransactionCommand): Promise<CreateTransactionResult> {
   const accepted: string[] = [];
+  // NOTE: Using randomUUID() as a fallback for testing purposes
+  // ideally we should ensure that the idempotency key is a valid UUID and always exists
   const nonce = command.idempotencyKey || randomUUID();
 
   for (const item of command.transactions) {
