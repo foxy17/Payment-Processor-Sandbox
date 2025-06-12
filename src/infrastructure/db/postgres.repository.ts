@@ -112,6 +112,29 @@ export class PostgresTransactionRepository implements TransactionRepository {
     }
   }
 
+  async recoverTransaction(id: string, userId: string, expectedVersion: number): Promise<Transaction> {
+    try {
+      const result = await prisma.transaction.update({
+        where: { 
+          id,
+          userId,
+          version: expectedVersion, 
+        },
+        data: {
+          isDeleted: false,
+          version: { increment: 1 }, 
+        },
+      });
+
+      return this.mapPrismaToTransaction(result);
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new Error('Transaction not found or version mismatch (optimistic locking)');
+      }
+      throw error;
+    }
+  }
+
   async createRevision(revision: Omit<TransactionRevision, 'id' | 'modifiedAt'>): Promise<TransactionRevision> {
     const result = await prisma.transactionRevision.create({
       data: revision,

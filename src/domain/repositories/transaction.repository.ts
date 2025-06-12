@@ -23,6 +23,8 @@ export interface TransactionRepository {
   
   softDelete(id: string, userId: string, expectedVersion: number): Promise<Transaction>;
   
+  recoverTransaction(id: string, userId: string, expectedVersion: number): Promise<Transaction>;
+  
   createRevision(revision: Omit<TransactionRevision, 'id' | 'modifiedAt'>): Promise<TransactionRevision>;
   
   getRevisions(transactionId: string): Promise<TransactionRevision[]>;

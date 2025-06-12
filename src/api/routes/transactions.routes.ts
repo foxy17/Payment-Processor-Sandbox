@@ -86,7 +86,7 @@ router.patch('/transactions/:id', auth, validateBody(updateTxSchema), async (req
     const ifMatchHeader = req.header('if-match');
     
     if (!ifMatchHeader) {
-      res.status(400).json({ error: 'if-match header with version required' });
+      res.status(400).json({ error: '`if-match` header with version required' });
       return;
     }
     
@@ -120,7 +120,7 @@ router.delete('/transactions/:id', auth, async (req, res, next) => {
     const ifMatchHeader = req.header('if-match');
     
     if (!ifMatchHeader) {
-      res.status(400).json({ error: 'If-Match header with version required' });
+      res.status(400).json({ error: '`if-match` header with version required' });
       return;
     }
     
@@ -146,5 +146,41 @@ router.delete('/transactions/:id', auth, async (req, res, next) => {
   }
 });
 
+router.post('/transactions/:id/recover', auth, async (req, res, next) => {
+  try {
+    const { sub: userId } = req.user!;
+    const { id } = req.params;
+    const ifMatchHeader = req.header('if-match');
+    
+    if (!ifMatchHeader) {
+      res.status(400).json({ error: '`if-match` header with version required' });
+      return;
+    }
+    
+    const expectedVersion = parseInt(ifMatchHeader);
+
+    const result = await handlers.transactions.recoverTransaction({
+      id,
+      userId,
+      expectedVersion,
+    });
+
+    res.json(result);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('version mismatch')) {
+      res.status(409).json({ error: 'Version conflict - transaction was modified by another process' });
+      return;
+    }
+    if (error instanceof Error && error.message === 'Transaction not found') {
+      res.status(404).json({ error: 'Transaction not found' });
+      return;
+    }
+    if (error instanceof Error && error.message === 'Transaction is not deleted') {
+      res.status(400).json({ error: 'Transaction is not deleted and cannot be recovered' });
+      return;
+    }
+    next(error);
+  }
+});
 
 export default router; 

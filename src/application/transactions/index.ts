@@ -14,6 +14,11 @@ import {
   DeleteTransactionResult, 
   handleDeleteTransaction 
 } from './commands/deleteTransaction';
+import { 
+  RecoverTransactionCommand, 
+  RecoverTransactionResult, 
+  handleRecoverTransaction 
+} from './commands/recoverTransaction';
 
 // Queries
 import { 
@@ -40,6 +45,9 @@ export class TransactionHandlers {
     return handleDeleteTransaction(command);
   }
 
+  async recoverTransaction(command: RecoverTransactionCommand): Promise<RecoverTransactionResult> {
+    return handleRecoverTransaction(command);
+  }
 
   async getTransaction(query: GetTransactionQuery): Promise<GetTransactionResult> {
     return handleGetTransaction(query);
