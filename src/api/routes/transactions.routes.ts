@@ -83,12 +83,14 @@ router.patch('/transactions/:id', auth, validateBody(updateTxSchema), async (req
   try {
     const { sub: userId } = req.user!;
     const { id } = req.params;
-    const expectedVersion = parseInt(req.header('if-match') || '0');
-
-    if (!expectedVersion) {
-      res.status(400).json({ error: 'If-Match header with version required' });
+    const ifMatchHeader = req.header('if-match');
+    
+    if (!ifMatchHeader) {
+      res.status(400).json({ error: 'if-match header with version required' });
       return;
     }
+    
+    const expectedVersion = parseInt(ifMatchHeader);
 
     const result = await handlers.transactions.editTransaction({
       id,
@@ -115,12 +117,14 @@ router.delete('/transactions/:id', auth, async (req, res, next) => {
   try {
     const { sub: userId } = req.user!;
     const { id } = req.params;
-    const expectedVersion = parseInt(req.header('if-match') || '0');
-
-    if (!expectedVersion) {
+    const ifMatchHeader = req.header('if-match');
+    
+    if (!ifMatchHeader) {
       res.status(400).json({ error: 'If-Match header with version required' });
       return;
     }
+    
+    const expectedVersion = parseInt(ifMatchHeader);
 
     const result = await handlers.transactions.deleteTransaction({
       id,
