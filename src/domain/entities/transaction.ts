@@ -2,14 +2,20 @@ import { z } from 'zod/v4';
 
 export const createTxSchema = z.object({
   payee: z.string().min(1, 'Payee is required'),
-  amount: z.number().refine(a => a !== 0, 'Amount cannot be zero'),
+  amount: z.coerce.number()
+    .refine(a => a !== 0, 'Amount cannot be zero')
+    .refine(a => !isNaN(a), 'Amount must be a valid number')
+    .optional(),
   category: z.string().optional(),
   date: z.coerce.date(),
 });
 
 export const updateTxSchema = z.object({
   payee: z.string().min(1, 'Payee is required').optional(),
-  amount: z.number().refine(a => a !== 0, 'Amount cannot be zero').optional(),
+  amount: z.coerce.number()
+    .refine(a => a !== 0, 'Amount cannot be zero')
+    .refine(a => !isNaN(a), 'Amount must be a valid number')
+    .optional(),
   category: z.string().optional(),
   date: z.coerce.date().optional(),
 });
