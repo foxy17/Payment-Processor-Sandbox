@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  password  String    
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  payee       String
+  amount      Decimal  @db.Decimal(18,2)
+  category    String?
+  txnDate     DateTime
+  isDeleted   Boolean  @default(false)
+  version     Int      @default(1)
+  fingerprint String   @unique @db.Char(64)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, txnDate(sort: Desc), id(sort: Desc)], name: "feed_idx")
+
+  @@index([userId, isDeleted], name: "user_active_idx")
+  
+  @@index([userId])
+  
+  @@map("transactions")
+}
+
+model TransactionRevision {
+  id            BigInt   @id @default(autoincrement())
+  transactionId String
+  snapshot      Json     
+  modifiedBy    String    
+  modifiedAt    DateTime @default(now())
+
+  @@index([transactionId])
+  @@map("transaction_revisions")
+} 
