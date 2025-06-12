@@ -1,0 +1,84 @@
+services:
+  migrations:
+    build: .
+    command: sh -c "npx prisma migrate deploy"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"  
+
+  api:
+    build: .
+    command: sh -c "node dist/server.js"   
+    environment:
+      AMQP_URL: amqp://test_user:password@rabbit:5672
+      DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+      JWT_SECRET: jwtsecret
+      NODE_CLUSTER_WORKERS: "4"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      rabbit:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: sh -c "node dist/workers/transaction-consumer.js"
+    environment:
+      AMQP_URL: amqp://test_user:password@rabbit:5672
+      DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      rabbit:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbit:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+      - ./rabbit-defs.json:/etc/rabbitmq/rabbit-defs.json:ro
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit log_levels [{connection,error},{default,info}]"
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Web UI
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping && rabbitmqctl list_queues name | grep -q 'txns.v1.main'"]
+      interval: 10s
+      timeout: 8s
+      retries: 15
+      start_period: 60s
+
+volumes:
+  pgdata: {}
+  rabbitdata: {}
