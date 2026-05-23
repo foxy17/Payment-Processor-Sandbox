@@ -1,5 +1,7 @@
 # Payment-Processor-Sandbox
 
+![Payment Processor Sandbox Banner](assets/repo_banner.png)
+
 An educational sandbox demonstrating a decoupled, message-driven FinTech transaction processing system. It serves as a playground to learn, test, and write about transaction handling architectures, concurrency safety, and audit trail implementations.
 
 ---
