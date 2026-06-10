@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Pipeline Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Payment Pipeline Dashboard</h1>
+    <div id="connection" class="connection" title="Live event stream status">
+      <span class="dot"></span><span id="connection-label">connecting…</span>
+    </div>
+  </header>
+
+  <section class="pipeline" aria-label="Pipeline visualization">
+    <div class="pipeline-row">
+      <div class="node" id="node-api">
+        <div class="node-title">API</div>
+        <div class="node-sub">POST /api/transactions</div>
+        <div class="badge" id="badge-submitted">0</div>
+        <div class="badge-label">sent this session</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node" id="node-queue">
+        <div class="node-title">Queue</div>
+        <div class="node-sub">txns.v1.main</div>
+        <div class="badge" id="badge-ready">0</div>
+        <div class="badge-label">ready</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node" id="node-worker">
+        <div class="node-title">Worker</div>
+        <div class="node-sub">consumer</div>
+        <div class="badge" id="badge-unacked">0</div>
+        <div class="badge-label">in flight</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node node-ok" id="node-db">
+        <div class="node-title">PostgreSQL</div>
+        <div class="node-sub">transactions</div>
+        <div class="badge" id="badge-persisted">0</div>
+        <div class="badge-label">persisted this session</div>
+      </div>
+    </div>
+    <div class="pipeline-branch">
+      <div class="branch-arrow">↳ rejected / expired</div>
+      <div class="node node-error" id="node-dlq">
+        <div class="node-title">Dead-Letter Queue</div>
+        <div class="node-sub">txns.v1.dl</div>
+        <div class="badge" id="badge-dlq">0</div>
+        <div class="badge-label">messages</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <div class="control-group">
+      <input type="text" id="input-payee" placeholder="payee (random if empty)" />
+      <input type="number" id="input-amount" placeholder="amount" step="0.01" min="0.01" />
+      <button id="btn-send" class="primary">Send one</button>
+    </div>
+    <div class="control-group">
+      <input type="number" id="input-count" value="25" min="1" max="500" />
+      <button id="btn-send-bulk" class="primary">Send N requests</button>
+    </div>
+    <div class="control-group">
+      <button id="btn-send-fail" class="danger" title="Sends a request the worker rejects, so it dead-letters to the DLQ">Send failing request</button>
+      <button id="btn-purge-dlq" class="secondary" title="Empty the dead-letter queue">Purge DLQ</button>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+  </section>
+
+  <section class="requests" aria-label="Requests">
+    <h2>Requests <span class="hint">(this session — newest first; “in flight” is approximate)</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fingerprint</th>
+          <th>Payee</th>
+          <th>Amount</th>
+          <th>Submitted</th>
+          <th>Stage</th>
+          <th>Elapsed</th>
+        </tr>
+      </thead>
+      <tbody id="request-rows">
+        <tr class="empty-row"><td colspan="6">No requests yet — click “Send one” to start.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
