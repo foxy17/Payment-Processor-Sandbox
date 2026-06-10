@@ -37,7 +37,26 @@ An educational sandbox demonstrating a decoupled, message-driven FinTech transac
 ### Prerequisites
 Make sure you have [Docker](https://www.docker.com/products/docker-desktop/) and Docker Compose installed.
 
-### Setup and Running Locally
+### ⚡ One-Command Demo (Recommended)
+
+```bash
+./start.sh        # or: npm run sandbox
+```
+
+This builds and starts every service (API, worker, PostgreSQL, RabbitMQ, dashboard), runs migrations automatically, waits for everything to be healthy, and opens the **interactive pipeline dashboard** at [http://localhost:8080](http://localhost:8080).
+
+From the dashboard you can:
+*   **Watch each request travel the pipeline live**: `Submitted → Queued → In flight → Persisted`, with live queue-depth badges on every stage (API → RabbitMQ → Worker → PostgreSQL, plus the dead-letter queue).
+*   **Send a request** with one click — auth is handled behind the scenes with an auto-provisioned demo user, so no JWTs or curl needed.
+*   **Send N requests at once** (up to 500) to watch the queue fill and drain under load.
+*   **Send a failing request** — the worker rejects it and you can watch the message land in the dead-letter queue (`txns.v1.dl`), then purge the DLQ to reset.
+
+Notes:
+*   The dashboard tracks requests in memory; restarting the dashboard clears the request table (queue and database counts stay accurate).
+*   The "In flight" stage is an approximation based on unacknowledged message counts — exact per-message position inside the worker isn't externally observable.
+*   Failure emulation uses a dev-only `forceFail` flag honored by the worker only when `ENABLE_FORCE_FAIL=true` (set in `docker-compose.yml`). The flag is never persisted and doesn't affect idempotency fingerprints.
+
+### Setup and Running Locally (manual)
 
 1.  **Clone & Enter the Repository**:
     ```bash

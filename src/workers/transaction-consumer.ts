@@ -41,6 +41,10 @@ class TransactionConsumer {
         const event = JSON.parse(msg.content.toString());
         console.log('Processing transaction:', event.fingerprint);
 
+        if (event.forceFail === true && process.env.ENABLE_FORCE_FAIL === 'true') {
+          throw new Error('Forced failure (dev fault injection)');
+        }
+
         await this.transactionRepo.create({
           userId: event.userId,
           payee: event.payee,

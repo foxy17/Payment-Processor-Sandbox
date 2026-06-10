@@ -8,6 +8,9 @@ export const createTxSchema = z.object({
     .optional(),
   category: z.string().optional(),
   date: z.coerce.date(),
+  // Dev-only fault injection: worker rejects the message to the DLQ when set
+  // (honored only when ENABLE_FORCE_FAIL=true on the worker). Never persisted.
+  forceFail: z.boolean().optional(),
 });
 
 export const updateTxSchema = z.object({

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "dev:worker": "tsx watch src/workers/transaction-consumer.ts",
+    "dashboard:dev": "tsx watch src/dashboard/server.ts",
+    "sandbox": "bash start.sh",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "start:worker": "node dist/workers/transaction-consumer.js",

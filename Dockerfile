@@ -18,6 +18,8 @@ WORKDIR /app
 RUN apk add --no-cache openssl libssl3
 
 COPY --from=builder /app/dist ./dist
+# Static dashboard assets are not emitted by tsc
+COPY --from=builder /app/src/dashboard/public ./dist/dashboard/public
 COPY package*.json ./
 COPY prisma ./prisma
 RUN npm ci --omit=dev        # production-only deps
